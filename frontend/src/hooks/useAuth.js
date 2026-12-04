@@ -34,7 +34,7 @@ const useAuth = () => {
       dispatch(setStatus("loading"));
       const response = await login(userData);
       dispatch(setUser(response.user));
-      console.log(response);
+      console.log(response.user);
       return response;
     } catch (error) {
       dispatch(
