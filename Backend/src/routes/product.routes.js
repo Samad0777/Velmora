@@ -20,4 +20,6 @@ router.post(
     ProductController.createProduct,
 ); // Allow up to 5 images
 
+router.get("/", ProductController.getAllProducts);
+
 export default router;
