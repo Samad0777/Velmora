@@ -1,7 +1,7 @@
 import express from "express";
 import AuthController from "../controllers/auth.controller.js";
 import AuthValidator from "../validators/auth.validate.js";
-import verifyUser from "../middlewares/verifyUser.middleware.js";
+import { verifyUser } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 

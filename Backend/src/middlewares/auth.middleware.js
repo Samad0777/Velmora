@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.model.js";
 
-const verifyUser = (req, res, next) => {
+export const verifyUser = (req, res, next) => {
   const token = req.cookies?.accessToken;
   if (!token) {
     return res.status(401).json({ message: "Authentication required." });
@@ -34,4 +35,22 @@ const verifyUser = (req, res, next) => {
   return next();
 };
 
-export default verifyUser;
+export const verifyAdmin = (req, res, next) => {
+  verifyUser(req, res, async (err) => {
+    if (err) {
+      return res.status(401).json({ message: "Authentication required." });
+    }
+
+    try {
+      const user = await User.findById(req.user.id).select("role");
+      if (!user || user.role !== "seller") {
+        return res.status(403).json({ message: "Access denied." });
+      }
+
+      return next();
+    } catch (error) {
+      console.error("Seller authorization failed:", error);
+      return res.status(500).json({ message: "Internal server error." });
+    }
+  });
+};
