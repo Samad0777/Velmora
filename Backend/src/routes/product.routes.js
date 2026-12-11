@@ -22,4 +22,8 @@ router.post(
 
 router.get("/", ProductController.getAllProducts);
 
+router.delete("/:id", verifyAdmin, ProductController.deleteProduct);
+
+
+
 export default router;

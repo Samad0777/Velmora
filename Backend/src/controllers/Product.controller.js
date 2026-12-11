@@ -1,5 +1,6 @@
 import ProductModel from "../models/Product.model.js";
 import { uploadImage } from "../services/storage.service.js";
+import mongoose from "mongoose";
 
 const createProduct = async (req, res) => {
   try {
@@ -88,4 +89,42 @@ const getAllProducts = async (req, res) => {
   }
 };
 
-export default { createProduct, getAllProducts };
+const deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const sellerId = req.user?.id;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid product ID." });
+    }
+
+    if (!sellerId) {
+      return res.status(401).json({ message: "Authentication required." });
+    }
+
+    const deletedProduct = await ProductModel.findOneAndDelete({
+      _id: id,
+      seller: sellerId,
+    });
+
+    if (!deletedProduct) {
+      return res.status(404).json({
+        message:
+          "Product not found or you do not have permission to delete it.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Product deleted successfully.",
+      product: {
+        id: deletedProduct._id,
+        name: deletedProduct.name,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to delete product:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+export default { createProduct, getAllProducts, deleteProduct };
