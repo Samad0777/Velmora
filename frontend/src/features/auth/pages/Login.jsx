@@ -19,11 +19,11 @@ const Login = () => {
     clearErrors();
 
     try {
-      await loginHandler({
+      const response = await loginHandler({
         email: data.email,
         password: data.password,
       });
-      navigate("/");
+      navigate(response.user.role === "seller" ? "/admin" : "/");
     } catch (requestError) {
       const response = requestError.response?.data;
       const fieldErrors = response?.errors;
@@ -56,10 +56,7 @@ const Login = () => {
           Sign in to your VELMORA account.
         </p>
 
-        <form
-          className="mt-[41px] text-left"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="mt-[41px] text-left" onSubmit={handleSubmit(onSubmit)}>
           {(errors.root?.serverError || error) && (
             <p
               className="mb-[20px] border border-red-600 px-[14px] py-[12px] text-[13px] text-red-600"
