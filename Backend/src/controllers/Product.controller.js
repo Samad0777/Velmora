@@ -29,7 +29,8 @@ const createProduct = async (req, res) => {
       parsedStock < 0
     ) {
       return res.status(400).json({
-        message: "Price must be non-negative and stock must be a non-negative integer.",
+        message:
+          "Price must be non-negative and stock must be a non-negative integer.",
       });
     }
 
@@ -77,4 +78,14 @@ const createProduct = async (req, res) => {
   }
 };
 
-export default { createProduct };
+const getAllProducts = async (req, res) => {
+  try {
+    const products = await ProductModel.find().populate("seller", "name email");
+    return res.status(200).json({ products });
+  } catch (error) {
+    console.error("Failed to retrieve products:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+export default { createProduct, getAllProducts };
