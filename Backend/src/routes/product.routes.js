@@ -22,6 +22,14 @@ router.post(
 
 router.get("/", ProductController.getAllProducts);
 
+router.patch("/:id",
+    verifyAdmin,
+    upload.array("image", 5),
+    ProductValidator.updateProductValidator,
+    ProductValidator.validateRequest,
+    ProductController.updateProduct
+);
+
 router.delete("/:id", verifyAdmin, ProductController.deleteProduct);
 
 

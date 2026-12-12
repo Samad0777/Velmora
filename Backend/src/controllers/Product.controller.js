@@ -6,7 +6,6 @@ const createProduct = async (req, res) => {
   try {
     const { name, description, price, category, stock } = req.body ?? {};
     const sellerId = req.user?.id;
-
     if (
       typeof name !== "string" ||
       typeof description !== "string" ||
@@ -82,7 +81,9 @@ const createProduct = async (req, res) => {
 const getAllProducts = async (req, res) => {
   try {
     const products = await ProductModel.find().populate("seller", "name email");
-    return res.status(200).json({ products });
+    return res
+      .status(200)
+      .json({ products, message: "Products retrieved successfully." });
   } catch (error) {
     console.error("Failed to retrieve products:", error);
     return res.status(500).json({ message: "Internal server error." });
@@ -127,4 +128,55 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-export default { createProduct, getAllProducts, deleteProduct };
+const updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const sellerId = req.user?.id;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid product ID." });
+    }
+
+    if (!sellerId) {
+      return res.status(401).json({ message: "Authentication required." });
+    }
+
+    const updates = {};
+    const allowedUpdates = [
+      "name",
+      "description",
+      "price",
+      "category",
+      "stock",
+    ];
+
+    for (const key of allowedUpdates) {
+      if (req.body[key] !== undefined) {
+        updates[key] = req.body[key];
+      }
+    }
+
+    const updatedProduct = await ProductModel.findOneAndUpdate(
+      { _id: id, seller: sellerId },
+      { $set: updates },
+      { new: true },
+    );
+
+    if (!updatedProduct) {
+      return res.status(404).json({
+        message:
+          "Product not found or you do not have permission to update it.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Product updated successfully.",
+      product: updatedProduct,
+    });
+  } catch (error) {
+    console.error("Failed to update product:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+export default { createProduct, getAllProducts, deleteProduct, updateProduct };
