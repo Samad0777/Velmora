@@ -80,10 +80,52 @@ const createProduct = async (req, res) => {
 
 const getAllProducts = async (req, res) => {
   try {
-    const products = await ProductModel.find().populate("seller", "name email");
-    return res
-      .status(200)
-      .json({ products, message: "Products retrieved successfully." });
+    const { search = "", category = "", page = "1", limit = "10" } = req.query;
+
+    const pageNumber = Number(page);
+    const limitNumber = Number(limit);
+
+    if (
+      !Number.isInteger(pageNumber) ||
+      pageNumber < 1 ||
+      !Number.isInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > 100
+    ) {
+      return res.status(400).json({
+        message:
+          "Page must be a positive number and limit must be between 1 and 100.",
+      });
+    }
+
+    const filter = {};
+
+    if (search.trim()) {
+      filter.name = { $regex: search.trim(), $options: "i" };
+    }
+
+    if (category.trim()) {
+      filter.category = { $regex: `^${category.trim()}$`, $options: "i" };
+    }
+
+    const skip = (pageNumber - 1) * limitNumber;
+    const totalProducts = await ProductModel.countDocuments(filter);
+    const products = await ProductModel.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNumber)
+      .populate("seller", "name email");
+
+    return res.status(200).json({
+      message: "Products retrieved successfully.",
+      products,
+      pagination: {
+        page: pageNumber,
+        limit: limitNumber,
+        totalProducts,
+        totalPages: Math.ceil(totalProducts / limitNumber),
+      },
+    });
   } catch (error) {
     console.error("Failed to retrieve products:", error);
     return res.status(500).json({ message: "Internal server error." });

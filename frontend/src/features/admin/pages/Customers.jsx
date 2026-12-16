@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Customers = () => {
   return (
     <div>
@@ -9,3 +7,5 @@ const Customers = () => {
 }
 
 export default Customers
+import React from 'react'
+

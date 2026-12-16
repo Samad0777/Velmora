@@ -4,8 +4,9 @@ import {
   setAuthError,
   setStatus,
   setUser,
+  clearUser,
 } from "../features/auth/authSlice.js";
-import { login, register } from "../services/auth.service.js";
+import { login, register, logout, getCurrentUser } from "../services/auth.service.js";
 
 const useAuth = () => {
   const dispatch = useDispatch();
