@@ -4,3 +4,8 @@ export const getProducts = async (params) => {
   const response = await axios.get("/api/products", { params });
   return response.data;
 };
+
+export const deleteProduct = async (id) => {
+  const response = await axios.delete(`/api/products/${id}`);
+  return response.data;
+};

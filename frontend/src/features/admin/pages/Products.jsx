@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { useAdminProducts } from "../../../hooks/useAdminProducts.js";
 import { useSelector } from "react-redux";
+import ConfirmDialog from "../../../components/ConfirmDialog.jsx";
 
 const Products = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
-  const { getAllProducts } = useAdminProducts();
+  const [productId, setProductId] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const { getAllProducts, deleteProductHandler } = useAdminProducts();
   const FetchProducts = async (searchParam, categoryParam, statusParam) => {
     await getAllProducts({
       search: searchParam,
@@ -16,11 +19,26 @@ const Products = () => {
   };
   const products = useSelector((state) => state.adminProducts.products);
   const pagination = useSelector((state) => state.adminProducts.pagination);
-  console.log(products);
-  console.log(pagination);
+
   useEffect(() => {
     FetchProducts(search, category, status);
   }, [search, category, status]);
+
+  const handleClick = (id) => {
+    setProductId(id);
+    setIsOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteProductHandler(productId);
+      setIsOpen(false);
+      setProductId(null);
+      FetchProducts(search, category, status);
+    } catch (error) {
+      console.error("Error deleting product:", error);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-360">
@@ -61,17 +79,6 @@ const Products = () => {
             <option value="Women">Women</option>
             <option value="Men">Men</option>
           </select>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            aria-label="Filter by status"
-            className="h-[35px] w-[110px] border border-[#dedbd4] bg-white px-3 text-[11px] text-charcoal outline-none"
-          >
-            <option value={""}>All status</option>
-            <option value="Active">Active</option>
-            <option value="Low stock">Low stock</option>
-            <option value="Draft">Draft</option>
-          </select>
         </div>
       </div>
 
@@ -91,9 +98,6 @@ const Products = () => {
               <th scope="col" className="w-[7%] px-3 py-3 font-medium">
                 Stock
               </th>
-              <th scope="col" className="w-[12%] px-3 py-3 font-medium">
-                Status
-              </th>
               <th scope="col" className="w-[16%] px-3 py-3 font-medium">
                 Actions
               </th>
@@ -109,19 +113,6 @@ const Products = () => {
                 <td className="px-3 py-3 text-charcoal">{product.price}</td>
                 <td className="px-3 py-3 text-charcoal">{product.stock}</td>
                 <td className="px-3 py-3">
-                  <span
-                    className={`inline-flex min-w-[68px] justify-center px-2 py-1 text-[9px] ${
-                      product.status === "Active"
-                        ? "bg-[#edf2ed] text-forest"
-                        : product.status === "Low stock"
-                          ? "bg-[#f7e7df] text-[#9a5d48]"
-                          : "bg-[#efeee8] text-charcoal"
-                    }`}
-                  >
-                    {product.status}
-                  </span>
-                </td>
-                <td className="px-3 py-3">
                   <button
                     type="button"
                     className="mr-3 text-[10.5px] font-medium text-forest cursor-pointer"
@@ -129,6 +120,7 @@ const Products = () => {
                     Edit
                   </button>
                   <button
+                    onClick={() => handleClick(product._id)}
                     type="button"
                     className="text-[10.5px] text-[#b66d55] cursor-pointer"
                   >
@@ -140,6 +132,14 @@ const Products = () => {
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        isOpen={isOpen}
+        title="Delete Product"
+        confirmText="Delete"
+        onClose={() => setIsOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
 
       <div className="mt-5 flex items-center justify-between">
         <p className="text-[10.5px] text-warm-gray">
