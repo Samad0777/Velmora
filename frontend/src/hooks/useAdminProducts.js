@@ -5,7 +5,7 @@ import {
   setStatus,
   setAdminError,
 } from "../features/admin/adminProducts.slice.js";
-import { getProducts } from "../services/products.service.js";
+import { getProducts,deleteProduct } from "../services/products.service.js";
 
 export const useAdminProducts = () => {
   const dispatch = useDispatch();
@@ -21,7 +21,18 @@ export const useAdminProducts = () => {
       dispatch(setAdminError(error.message));
     }
   };
-  return { getAllProducts };
+  const deleteProductHandler = async (id) => {
+    try {
+      setAdminError(null);
+      dispatch(setStatus("loading"));
+      const response = await deleteProduct(id);
+      console.log(response);
+      return response;
+    } catch (error) {
+      dispatch(setAdminError(error.message));
+    }
+  };
+  return { getAllProducts, deleteProductHandler };
 };
 
 export default useAdminProducts;
