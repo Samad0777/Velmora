@@ -10,6 +10,11 @@ export const createProduct = async (productData) => {
   return response.data;
 };
 
+export const updateProduct = async (id, productData) => {
+  const response = await axios.patch(`/api/products/${id}`, productData);
+  return response.data;
+};
+
 export const deleteProduct = async (id) => {
   const response = await axios.delete(`/api/products/${id}`);
   return response.data;
