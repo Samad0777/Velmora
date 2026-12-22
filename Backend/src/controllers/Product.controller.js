@@ -183,6 +183,18 @@ const updateProduct = async (req, res) => {
       return res.status(401).json({ message: "Authentication required." });
     }
 
+    const product = await ProductModel.findOne({
+      _id: id,
+      seller: sellerId,
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message:
+          "Product not found or you do not have permission to update it.",
+      });
+    }
+
     const updates = {};
     const allowedUpdates = [
       "name",
@@ -198,18 +210,24 @@ const updateProduct = async (req, res) => {
       }
     }
 
-    const updatedProduct = await ProductModel.findOneAndUpdate(
-      { _id: id, seller: sellerId },
-      { $set: updates },
-      { new: true },
-    );
-
-    if (!updatedProduct) {
-      return res.status(404).json({
-        message:
-          "Product not found or you do not have permission to update it.",
-      });
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (files.length > 0) {
+      const uploadedImages = await Promise.all(
+        files.map((file) =>
+          uploadImage({
+            buffer: file.buffer,
+            filename: file.originalname,
+            folder: "velmora/products",
+          }),
+        ),
+      );
+      updates.images = uploadedImages
+        .map((image) => image?.url)
+        .filter((url) => typeof url === "string" && url.length > 0);
     }
+
+    product.set(updates);
+    const updatedProduct = await product.save();
 
     return res.status(200).json({
       message: "Product updated successfully.",

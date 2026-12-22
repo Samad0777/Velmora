@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAdminProducts } from "../../../hooks/useAdminProducts.js";
 
 const fieldClassName =
@@ -8,7 +8,10 @@ const fieldClassName =
 
 const AddProduct = () => {
   const navigate = useNavigate();
-  const { createProductHandler } = useAdminProducts();
+  const { state } = useLocation();
+  const product = state?.product;
+  const isEditing = Boolean(product?._id);
+  const { createProductHandler, updateProductHandler } = useAdminProducts();
   const [previewImages, setPreviewImages] = useState([]);
   const previewUrls = useRef([]);
   const {
@@ -19,11 +22,11 @@ const AddProduct = () => {
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      name: "",
-      description: "",
-      price: "",
-      category: "",
-      stock: "1",
+      name: product?.name ?? "",
+      description: product?.description ?? "",
+      price: product?.price ?? "",
+      category: product?.category ?? "",
+      stock: product?.stock ?? "1",
     },
   });
 
@@ -58,7 +61,11 @@ const AddProduct = () => {
     });
 
     try {
-      await createProductHandler(formData);
+      if (isEditing) {
+        await updateProductHandler(product._id, formData);
+      } else {
+        await createProductHandler(formData);
+      }
       navigate("/admin/products");
     } catch (requestError) {
       setError("root.serverError", {
@@ -83,16 +90,23 @@ const AddProduct = () => {
         "Each image must be 5 MB or smaller.",
     },
   });
+  const existingImagePreviews = (product?.images ?? []).map((url, index) => ({
+    name: `Current image ${index + 1}`,
+    url,
+  }));
+  const displayedImages = [...existingImagePreviews, ...previewImages];
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[30px] leading-tight text-forest sm:text-[34px]">
-            Add product
+            {isEditing ? "Update product" : "Add product"}
           </h1>
           <p className="mt-1.5 text-[12px] text-warm-gray">
-            Add a new piece to your collection.
+            {isEditing
+              ? `Editing ${product.name}`
+              : "Add a new piece to your collection."}
           </p>
         </div>
         <div className="flex gap-2">
@@ -109,7 +123,13 @@ const AddProduct = () => {
             disabled={isSubmitting}
             className="min-h-9 min-w-[120px] cursor-pointer border border-forest bg-forest px-5 text-[11px] font-medium text-white hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isSubmitting ? "Saving..." : "Save product"}
+            {isSubmitting
+              ? isEditing
+                ? "Updating..."
+                : "Saving..."
+              : isEditing
+                ? "Update product"
+                : "Save product"}
           </button>
         </div>
       </div>
@@ -255,7 +275,9 @@ const AddProduct = () => {
                 Choose product images
               </span>
               <span className="mt-1 text-[10px] text-warm-gray">
-                JPG, PNG, or WebP · Up to 5 images, 5 MB each
+                {isEditing && existingImagePreviews.length > 0
+                  ? "Choose new images to replace current images · Up to 5, 5 MB each"
+                  : "JPG, PNG, or WebP · Up to 5 images, 5 MB each"}
               </span>
             </label>
             <input
@@ -273,12 +295,12 @@ const AddProduct = () => {
                 {errors.images.message}
               </p>
             )}
-            {previewImages.length > 0 && (
+            {displayedImages.length > 0 && (
               <ul
                 className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
-                aria-label="Selected image previews"
+                aria-label="Product image previews"
               >
-                {previewImages.map((image, index) => (
+                {displayedImages.map((image, index) => (
                   <li
                     key={`${image.name}-${index}`}
                     className="overflow-hidden border border-[#e8e5de] bg-white"

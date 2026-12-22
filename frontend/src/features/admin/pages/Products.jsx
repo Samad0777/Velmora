@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useAdminProducts } from "../../../hooks/useAdminProducts.js";
 import { useSelector } from "react-redux";
 import ConfirmDialog from "../../../components/ConfirmDialog.jsx";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Products = () => {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
@@ -117,6 +118,9 @@ const Products = () => {
                 <td className="px-3 py-3 text-charcoal">{product.stock}</td>
                 <td className="px-3 py-3">
                   <button
+                    onClick={() =>
+                      navigate("/admin/products/add", { state: { product } })
+                    }
                     type="button"
                     className="mr-3 text-[10.5px] font-medium text-forest cursor-pointer"
                   >

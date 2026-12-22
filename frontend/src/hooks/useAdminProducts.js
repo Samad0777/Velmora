@@ -10,6 +10,7 @@ import {
   createProduct,
   deleteProduct,
   getProducts,
+  updateProduct,
 } from "../services/products.service.js";
 
 export const useAdminProducts = () => {
@@ -20,6 +21,19 @@ export const useAdminProducts = () => {
     dispatch(setStatus("loading"));
     try {
       const response = await createProduct(productData);
+      dispatch(setStatus("succeeded"));
+      return response;
+    } catch (error) {
+      dispatch(setAdminError(error.response?.data?.message || error.message));
+      throw error;
+    }
+  };
+
+  const updateProductHandler = async (id, productData) => {
+    dispatch(clearAdminError());
+    dispatch(setStatus("loading"));
+    try {
+      const response = await updateProduct(id, productData);
       dispatch(setStatus("succeeded"));
       return response;
     } catch (error) {
@@ -51,7 +65,12 @@ export const useAdminProducts = () => {
       dispatch(setAdminError(error.message));
     }
   };
-  return { createProductHandler, getAllProducts, deleteProductHandler };
+  return {
+    createProductHandler,
+    updateProductHandler,
+    getAllProducts,
+    deleteProductHandler,
+  };
 };
 
 export default useAdminProducts;
