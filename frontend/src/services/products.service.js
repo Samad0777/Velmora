@@ -5,6 +5,11 @@ export const getProducts = async (params) => {
   return response.data;
 };
 
+export const createProduct = async (productData) => {
+  const response = await axios.post("/api/products", productData);
+  return response.data;
+};
+
 export const deleteProduct = async (id) => {
   const response = await axios.delete(`/api/products/${id}`);
   return response.data;

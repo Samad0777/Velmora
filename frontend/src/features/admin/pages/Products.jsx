@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdminProducts } from "../../../hooks/useAdminProducts.js";
 import { useSelector } from "react-redux";
 import ConfirmDialog from "../../../components/ConfirmDialog.jsx";
+import { Link } from "react-router-dom";
 
 const Products = () => {
   const [search, setSearch] = useState("");
@@ -51,12 +52,13 @@ const Products = () => {
             The pieces that make your collection. Keep them looking their best.
           </p>
         </div>
-        <button
+        <Link
+          to="/admin/products/add"
           type="button"
-          className="mt-1 min-h-9 min-w-[108px] cursor-pointer active:scale-95 border border-[#202b24] bg-[#273d31] px-4 text-[11px] font-medium text-white"
+          className="mt-1 min-h-9 min-w-[108px] cursor-pointer active:scale-95 border flex items-center border-[#202b24] bg-[#273d31] px-4 text-[11px] font-medium text-white"
         >
-          <span className="mr-1 text-[12px]">+</span> Add product
-        </button>
+          + Add product
+        </Link>
       </div>
 
       <div className="mt-6 flex items-center justify-between gap-4">
@@ -76,6 +78,7 @@ const Products = () => {
             className="h-[35px] w-[120px] border border-[#dedbd4] bg-white px-3 text-[11px] text-charcoal outline-none"
           >
             <option value={""}>All categories</option>
+            <option value="Accessories">Accessories</option>
             <option value="Women">Women</option>
             <option value="Men">Men</option>
           </select>
