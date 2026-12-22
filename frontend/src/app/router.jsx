@@ -7,6 +7,7 @@ import Orders from "../features/admin/pages/Orders.jsx";
 import Products from "../features/admin/pages/Products.jsx";
 import AdminLayout from "../layouts/adminLayout/AdminLayout.jsx";
 import Customers from "../features/admin/pages/Customers.jsx";
+import AddProduct from "../features/admin/pages/AddProduct.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         path: "/admin/customers",
         element: <Customers />,
+      },
+      {
+        path: "/admin/products/add",
+        element: <AddProduct />,
       },
     ],
   },

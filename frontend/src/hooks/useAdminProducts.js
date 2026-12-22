@@ -4,35 +4,54 @@ import {
   setPagination,
   setStatus,
   setAdminError,
+  clearAdminError,
 } from "../features/admin/adminProducts.slice.js";
-import { getProducts,deleteProduct } from "../services/products.service.js";
+import {
+  createProduct,
+  deleteProduct,
+  getProducts,
+} from "../services/products.service.js";
 
 export const useAdminProducts = () => {
   const dispatch = useDispatch();
-  const getAllProducts = async (params) => {
+  
+  const createProductHandler = async (productData) => {
+    dispatch(clearAdminError());
+    dispatch(setStatus("loading"));
     try {
-      setAdminError(null);
-      dispatch(setStatus("loading"));
+      const response = await createProduct(productData);
+      dispatch(setStatus("succeeded"));
+      return response;
+    } catch (error) {
+      dispatch(setAdminError(error.response?.data?.message || error.message));
+      throw error;
+    }
+  };
+
+  const getAllProducts = async (params) => {
+    dispatch(setAdminError(null));
+    dispatch(setStatus("loading"));
+    try {
       const response = await getProducts(params);
+      dispatch(setStatus("succeeded"));
       dispatch(setProducts(response.products));
       dispatch(setPagination(response.pagination));
-      //   console.log(response)
     } catch (error) {
       dispatch(setAdminError(error.message));
     }
   };
   const deleteProductHandler = async (id) => {
+    dispatch(setAdminError(null));
+    dispatch(setStatus("loading"));
     try {
-      setAdminError(null);
-      dispatch(setStatus("loading"));
       const response = await deleteProduct(id);
-      console.log(response);
+      dispatch(setStatus("succeeded"));
       return response;
     } catch (error) {
       dispatch(setAdminError(error.message));
     }
   };
-  return { getAllProducts, deleteProductHandler };
+  return { createProductHandler, getAllProducts, deleteProductHandler };
 };
 
 export default useAdminProducts;
