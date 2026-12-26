@@ -1,24 +1,16 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import useAdminProducts from "../hooks/useAdminProducts";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
+import ProductCard from "../components/ProductCard.jsx";
 
 const Home = () => {
   const products = useSelector((state) => state.adminProducts.products);
   const { getAllProducts } = useAdminProducts();
-  const fetchProducts = async () => {
-    try {
-      await getAllProducts({ page: 1, limit: 4 });
-    } catch (error) {
-      console.error("Error fetching products:", error);
-    }
-  };
   useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  console.log(products);
+    getAllProducts({ page: 1, limit: 4 });
+  }, [getAllProducts]);
 
   return (
     <div className="bg-warm-ivory">
@@ -88,34 +80,7 @@ const Home = () => {
 
         <div className="home-arrivals-grid mt-5 gap-x-3 gap-y-6 sm:gap-x-4">
           {products.map((product) => (
-            <article key={product.name} className="min-w-0">
-              <div className="group relative aspect-[0.78] overflow-hidden bg-[#e8e1d5]">
-                <img
-                  src={product.images[0]}
-                  alt={product.imageAlt}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <button
-                  type="button"
-                  aria-label={`Add ${product.name} to your bag`}
-                  className="absolute right-2 bottom-2 flex h-8 w-8 items-center justify-center bg-warm-ivory text-forest transition-colors hover:bg-forest hover:text-white"
-                >
-                  <Plus aria-hidden="true" size={15} strokeWidth={1.4} />
-                </button>
-              </div>
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <h3 className="text-[11px] leading-snug text-charcoal sm:text-[12px] truncate">
-                  {product.name}
-                </h3>
-                <p className="shrink-0 text-[11px] text-charcoal sm:text-[12px] font-bold">
-                  ₹{product.price}
-                </p>
-              </div>
-              <p className="mt-1 text-[10px] text-warm-gray truncate">
-                {product.description}
-              </p>
-            </article>
+            <ProductCard key={product._id ?? product.name} product={product} />
           ))}
         </div>
 

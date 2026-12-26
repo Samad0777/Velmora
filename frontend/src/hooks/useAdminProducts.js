@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 import {
   setProducts,
@@ -42,18 +43,21 @@ export const useAdminProducts = () => {
     }
   };
 
-  const getAllProducts = async (params) => {
-    dispatch(setAdminError(null));
-    dispatch(setStatus("loading"));
-    try {
-      const response = await getProducts(params);
-      dispatch(setStatus("succeeded"));
-      dispatch(setProducts(response.products));
-      dispatch(setPagination(response.pagination));
-    } catch (error) {
-      dispatch(setAdminError(error.message));
-    }
-  };
+  const getAllProducts = useCallback(
+    async (params) => {
+      dispatch(setAdminError(null));
+      dispatch(setStatus("loading"));
+      try {
+        const response = await getProducts(params);
+        dispatch(setStatus("succeeded"));
+        dispatch(setProducts(response.products));
+        dispatch(setPagination(response.pagination));
+      } catch (error) {
+        dispatch(setAdminError(error.message));
+      }
+    },
+    [dispatch],
+  );
   const deleteProductHandler = async (id) => {
     dispatch(setAdminError(null));
     dispatch(setStatus("loading"));
