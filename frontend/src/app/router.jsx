@@ -8,6 +8,11 @@ import Products from "../features/admin/pages/Products.jsx";
 import AdminLayout from "../layouts/adminLayout/AdminLayout.jsx";
 import Customers from "../features/admin/pages/Customers.jsx";
 import AddProduct from "../features/admin/pages/AddProduct.jsx";
+import UserLayout from "../layouts/userLayout/UserLayout.jsx";
+import Home from "../pages/Home.jsx";
+import Men from "../pages/Men.jsx";
+import Women from "../pages/Women.jsx";
+import About from "../pages/About.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -20,7 +25,12 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <App />,
+    element: <UserLayout />,
+    children: [{ path: "/", element: <Home /> },
+      { path: "/men", element: <Men /> },
+      { path: "/women", element: <Women /> },
+      { path: "/about", element: <About /> }
+    ],
   },
 
   // protected routes for admin pages
