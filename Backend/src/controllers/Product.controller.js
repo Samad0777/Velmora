@@ -211,7 +211,44 @@ const updateProduct = async (req, res) => {
     }
 
     const files = Array.isArray(req.files) ? req.files : [];
-    if (files.length > 0) {
+    let retainedImages = files.length > 0 ? [] : product.images;
+
+    if (req.body.existingImages !== undefined) {
+      let requestedImages;
+      try {
+        requestedImages = JSON.parse(req.body.existingImages);
+      } catch {
+        return res.status(400).json({
+          message: "Existing images must be a valid JSON array.",
+        });
+      }
+
+      if (
+        !Array.isArray(requestedImages) ||
+        !requestedImages.every((url) => typeof url === "string")
+      ) {
+        return res.status(400).json({
+          message: "Existing images must be a valid JSON array.",
+        });
+      }
+
+      const currentImages = new Set(product.images);
+      if (requestedImages.some((url) => !currentImages.has(url))) {
+        return res.status(400).json({
+          message: "Only current product images can be retained.",
+        });
+      }
+
+      retainedImages = [...new Set(requestedImages)];
+    }
+
+    if (retainedImages.length + files.length > 5) {
+      return res.status(400).json({
+        message: "A product can have up to 5 images.",
+      });
+    }
+
+    if (req.body.existingImages !== undefined || files.length > 0) {
       const uploadedImages = await Promise.all(
         files.map((file) =>
           uploadImage({
@@ -221,9 +258,12 @@ const updateProduct = async (req, res) => {
           }),
         ),
       );
-      updates.images = uploadedImages
-        .map((image) => image?.url)
-        .filter((url) => typeof url === "string" && url.length > 0);
+      updates.images = [
+        ...retainedImages,
+        ...uploadedImages
+          .map((image) => image?.url)
+          .filter((url) => typeof url === "string" && url.length > 0),
+      ];
     }
 
     product.set(updates);

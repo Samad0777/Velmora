@@ -4,41 +4,6 @@ import useAdminProducts from "../hooks/useAdminProducts";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 
-const newArrivals = [
-  {
-    name: "Linen everyday shirt",
-    details: "Natural · 3 colors",
-    price: "₹3,800",
-    image:
-      "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=600&q=80",
-    imageAlt: "Linen everyday shirt from the new arrivals collection",
-  },
-  {
-    name: "Relaxed cotton tee",
-    details: "Forest · 4 colors",
-    price: "₹2,200",
-    image:
-      "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=600&q=80",
-    imageAlt: "Relaxed cotton tee from the new arrivals collection",
-  },
-  {
-    name: "Wide-leg linen trousers",
-    details: "Oat · 2 colors",
-    price: "₹5,100",
-    image:
-      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80",
-    imageAlt: "Wide-leg linen trousers from the new arrivals collection",
-  },
-  {
-    name: "Everyday knit cardigan",
-    details: "Clay · 3 colors",
-    price: "₹6,200",
-    image:
-      "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80",
-    imageAlt: "Everyday knit cardigan from the new arrivals collection",
-  },
-];
-
 const Home = () => {
   const products = useSelector((state) => state.adminProducts.products);
   const { getAllProducts } = useAdminProducts();
