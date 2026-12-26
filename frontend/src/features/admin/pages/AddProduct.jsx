@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAdminProducts } from "../../../hooks/useAdminProducts.js";
@@ -12,6 +13,13 @@ const AddProduct = () => {
   const product = state?.product;
   const isEditing = Boolean(product?._id);
   const { createProductHandler, updateProductHandler } = useAdminProducts();
+  const [existingImagePreviews, setExistingImagePreviews] = useState(() =>
+    (product?.images ?? []).map((url, index) => ({
+      id: `existing-${index}`,
+      name: `Current image ${index + 1}`,
+      url,
+    })),
+  );
   const [previewImages, setPreviewImages] = useState([]);
   const previewUrls = useRef([]);
   const {
@@ -34,19 +42,6 @@ const AddProduct = () => {
     return () => previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  const handleImageChange = (event) => {
-    imageRegistration.onChange(event);
-    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
-
-    const imagePreviews = Array.from(event.target.files ?? []).map((file) => ({
-      name: file.name,
-      url: URL.createObjectURL(file),
-    }));
-
-    previewUrls.current = imagePreviews.map(({ url }) => url);
-    setPreviewImages(imagePreviews);
-  };
-
   const onSubmit = async (data) => {
     clearErrors("root.serverError");
     const formData = new FormData();
@@ -56,9 +51,15 @@ const AddProduct = () => {
     formData.append("category", data.category);
     formData.append("stock", data.stock);
 
-    Array.from(data.images ?? []).forEach((image) => {
-      formData.append("image", image);
+    previewImages.forEach(({ file }) => {
+      formData.append("image", file);
     });
+    if (isEditing) {
+      formData.append(
+        "existingImages",
+        JSON.stringify(existingImagePreviews.map(({ url }) => url)),
+      );
+    }
 
     try {
       if (isEditing) {
@@ -77,24 +78,73 @@ const AddProduct = () => {
     }
   };
 
-  const imageRegistration = register("images", {
-    validate: {
-      maxFiles: (files) =>
-        !files?.length || files.length <= 5 || "You can upload up to 5 images.",
-      imageTypes: (files) =>
-        Array.from(files ?? []).every((file) =>
-          ["image/jpeg", "image/png", "image/webp"].includes(file.type),
-        ) || "Choose JPG, PNG, or WebP images.",
-      maxFileSize: (files) =>
-        Array.from(files ?? []).every((file) => file.size <= 5 * 1024 * 1024) ||
-        "Each image must be 5 MB or smaller.",
-    },
-  });
-  const existingImagePreviews = (product?.images ?? []).map((url, index) => ({
-    name: `Current image ${index + 1}`,
-    url,
-  }));
-  const displayedImages = [...existingImagePreviews, ...previewImages];
+  const handleImageChange = (event) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+
+    if (files.length === 0) {
+      return;
+    }
+
+    if (existingImagePreviews.length + previewImages.length + files.length > 5) {
+      setError("images", {
+        type: "validate",
+        message: "You can keep up to 5 images per product.",
+      });
+      return;
+    }
+
+    if (
+      !files.every((file) =>
+        ["image/jpeg", "image/png", "image/webp"].includes(file.type),
+      )
+    ) {
+      setError("images", {
+        type: "validate",
+        message: "Choose JPG, PNG, or WebP images.",
+      });
+      return;
+    }
+
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      setError("images", {
+        type: "validate",
+        message: "Each image must be 5 MB or smaller.",
+      });
+      return;
+    }
+
+    clearErrors("images");
+    const addedPreviews = files.map((file) => {
+      const url = URL.createObjectURL(file);
+      previewUrls.current.push(url);
+      return { id: url, file, name: file.name, url };
+    });
+    setPreviewImages((currentImages) => [...currentImages, ...addedPreviews]);
+  };
+
+  const handleRemoveImage = (image) => {
+    if (image.type === "existing") {
+      setExistingImagePreviews((currentImages) =>
+        currentImages.filter(({ id }) => id !== image.id),
+      );
+    } else {
+      URL.revokeObjectURL(image.url);
+      previewUrls.current = previewUrls.current.filter(
+        (url) => url !== image.url,
+      );
+      setPreviewImages((currentImages) =>
+        currentImages.filter(({ id }) => id !== image.id),
+      );
+    }
+
+    clearErrors("images");
+  };
+
+  const displayedImages = [
+    ...existingImagePreviews.map((image) => ({ ...image, type: "existing" })),
+    ...previewImages.map((image) => ({ ...image, type: "new" })),
+  ];
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
@@ -103,7 +153,7 @@ const AddProduct = () => {
           <h1 className="font-serif text-[30px] leading-tight text-forest sm:text-[34px]">
             {isEditing ? "Update product" : "Add product"}
           </h1>
-          <p className="mt-1.5 text-[12px] text-warm-gray">
+          <p className="mt-1.5 text-[12px] text-warm-gray truncate">
             {isEditing
               ? `Editing ${product.name}`
               : "Add a new piece to your collection."}
@@ -276,7 +326,7 @@ const AddProduct = () => {
               </span>
               <span className="mt-1 text-[10px] text-warm-gray">
                 {isEditing && existingImagePreviews.length > 0
-                  ? "Choose new images to replace current images · Up to 5, 5 MB each"
+                  ? "Remove images individually or add more · Up to 5 total, 5 MB each"
                   : "JPG, PNG, or WebP · Up to 5 images, 5 MB each"}
               </span>
             </label>
@@ -287,7 +337,6 @@ const AddProduct = () => {
               multiple
               className="sr-only"
               aria-invalid={Boolean(errors.images)}
-              {...imageRegistration}
               onChange={handleImageChange}
             />
             {errors.images && (
@@ -302,14 +351,22 @@ const AddProduct = () => {
               >
                 {displayedImages.map((image, index) => (
                   <li
-                    key={`${image.name}-${index}`}
-                    className="overflow-hidden border border-[#e8e5de] bg-white"
+                    key={image.id || `${image.name}-${index}`}
+                    className="relative overflow-hidden border border-[#e8e5de] bg-white"
                   >
                     <img
                       src={image.url}
                       alt={`Preview of ${image.name}`}
                       className="h-28 w-full object-cover"
                     />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${image.name}`}
+                      onClick={() => handleRemoveImage(image)}
+                      className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center bg-white/95 text-charcoal shadow-sm transition-colors hover:bg-red-600 hover:text-white"
+                    >
+                      <X aria-hidden="true" size={15} />
+                    </button>
                     <p className="truncate px-2 py-1.5 text-[10px] text-warm-gray">
                       {image.name}
                     </p>
