@@ -9,3 +9,29 @@
   --color-warm-gray: #858078;
   --color-soft-white: #FFFFFF;
 }
+
+@layer components {
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-hero-image {
+    min-height: 280px;
+  }
+
+  .home-arrivals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .home-arrivals-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
